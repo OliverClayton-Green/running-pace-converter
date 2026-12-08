@@ -75,3 +75,16 @@ function convertAll(value, unit) {
         minKm: fromKph(kphValue, "min-km")
     };
 }   
+
+
+// DOM elements 
+
+const inputFields = {
+    "mph": document.getElementById("mph"),
+    "kph": document.getElementById("kph"),
+    "min-mile": document.getElementById("min-mile"),
+    "min-km": document.getElementById("min-km")
+}; 
+
+const clearButton = document.getElementById("clear"); 
+
