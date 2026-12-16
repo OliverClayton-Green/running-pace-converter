@@ -3,6 +3,9 @@
 // Conversion constant 
 const KM_PER_MILE = 1.609344;
 
+const MIN_KPH = 0.1;
+const MAX_KPH = 100;
+
 // Convert unit into km/h 
 
 function toKph(value, unit) {
@@ -87,28 +90,22 @@ const inputFields = {
 }; 
 
 const clearButton = document.getElementById("clear");
+const validationMessage = document.getElementById("validation-message");
 
+    
 
-// Convert a user input into a numerical value 
-
-function parseInput(value) {
+// Validate and convert user input into a numerical value
+function parseInput(value, unit) {
 
     const text = value.trim();
 
-    if (text === "") {
-        return NaN;
-    }
+    const isPace = unit === "min-mile" || unit === "min-km";
 
-    if (text.includes(":")) {
+    // Check for valid minutes and seconds notation
+    if (isPace && /^\d+:\d{1,2}(\.\d+)?$/.test(text)) {
 
-        const parts = text.split(":");
 
-        if (!/^\d+:\d{1,2}(\.\d+)?$/.test(text)) {
-            return NaN;
-        }
-
-        const minutes = Number(parts[0]);
-        const seconds = Number(parts[1]);
+        const [minutes, seconds] = text.split(":").map(Number);
 
         if (seconds >= 60) {
             return NaN;
@@ -116,11 +113,19 @@ function parseInput(value) {
 
         return minutes + seconds / 60;
 
-    } 
+    }
+
+    // Check for valid decimal notation
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) {
+        return NaN;
+
+    }
 
     return Number(text);
 
 }
+
+
 
 // Format decimal minutes as minutes and seconds 
 
@@ -136,32 +141,123 @@ function formatPace(value) {
 
 }
 
-// Update all input fields based on the value and unit provided
+// Clear every input except the one being edited 
+
+
+
+function clearOtherFields(sourceUnit) {
+
+
+
+
+
+
+
+
+
+
+    for (const [unit, field] of Object.entries(inputFields)) {
+
+        if (unit !== sourceUnit) {
+            field.value = "";
+        }
+
+    }
+
+}
+
+// Remove previous error messages and invalid states 
+
+function resetValidation() {
+
+    validationMessage.textContent = "";
+
+    for (const field of Object.values(inputFields)) {
+
+        field.removeAttribute("aria-invalid"); 
+
+    }
+
+}
+
+// Display feedback for invalid input 
+
+function showInputError(sourceUnit, message) {
+
+    clearOtherFields(sourceUnit);
+
+    inputFields[sourceUnit].setAttribute("aria-invalid", "true");
+
+    validationMessage.textContent = message;
+
+}
+
+// Function that accepts a speed in km/h and returns true or false 
+
+function isValidKph(kph) {
+
+    return Number.isFinite(kph) && kph >= MIN_KPH && kph <= MAX_KPH;
+
+}   
 
 
 // Update all other input fields
+
 function updateConversions(sourceUnit) {
 
-    const rawValue = inputFields[sourceUnit].value;
+    resetValidation();
 
-    const value = parseInput(rawValue);
+    const sourceField = inputFields[sourceUnit];
+    const rawValue = sourceField.value;
+
+    // Check for invalid numerical input
+    if (sourceField.validity.badInput) {
+
+        showInputError(sourceUnit, "Enter a valid number.");
+        return;
+
+    }
+
+    // Allow the user to clear an input
+    if (rawValue.trim() === "") {
+
+        clearOtherFields(sourceUnit);
+        return;
+
+    }
+
+    // Parse and validate the input
+    const value = parseInput(rawValue, sourceUnit);
 
     if (!Number.isFinite(value) || value <= 0) {
 
-        for (const [unit, field] of Object.entries(inputFields)) {
-
-            if (unit !== sourceUnit) {
-                field.value = "";
-            }
-
-        }
+        showInputError(
+            sourceUnit,
+            "Enter a positive speed or a valid pace, such as 4:30."
+        );
 
         return;
 
     }
 
+    // Convert to our common base unit
     const kph = toKph(value, sourceUnit);
 
+    // Validate the converted speed
+    if (!isValidKph(kph)) {
+
+        showInputError(
+            sourceUnit,
+            "Enter a speed equivalent to 0.1–100 km/h."
+        );
+
+        return;
+
+    }
+
+
+
+    // Update the remaining three input fields
     for (const [unit, field] of Object.entries(inputFields)) {
 
         if (unit === sourceUnit) {
@@ -183,6 +279,8 @@ function updateConversions(sourceUnit) {
     }
 
 }
+
+
 
 // Listen for changes to any input field 
 
@@ -209,9 +307,22 @@ function clearAllFields() {
 }   
 
 
-// Clear all input fields 
 
-clearButton.addEventListener("click", clearAllFields);
+// Clear all input fields and validation messages
+
+function clearAllFields() {
+
+    for (const field of Object.values(inputFields)) {
+
+        field.value = "";
+
+    }
+
+    resetValidation();
+
+}
+
+
 
 // Have the Escape key clear all input fields as well
 
@@ -225,7 +336,7 @@ document.addEventListener("keydown", (event) => {
 
 // Set the input fields to a 20-minute 5K pace
 
-const set5kPaceButton = document.getElementById("set-5k-pace");
+const set5kPaceButton = document.getElementById("20min-5k-pace");
 
     set5kPaceButton.addEventListener("click", () => {
 
@@ -237,5 +348,31 @@ const set5kPaceButton = document.getElementById("set-5k-pace");
 
 })
 
+// Set the input fields to an 18-minute 5K pace
 
+const set18min5kPaceButton = document.getElementById("18min-5k-pace");
+
+    set18min5kPaceButton.addEventListener("click", () => {
+
+    const paceInMinutes = 18 / 5; // 3.6 minutes per km
+
+    inputFields["min-km"].value = formatPace(paceInMinutes);
+    
+    updateConversions("min-km");
+
+})
+
+// Set the input fields to a 40-minute 10K pace
+
+const set40min10kPaceButton = document.getElementById("40min-10k-pace");
+
+    set40min10kPaceButton.addEventListener("click", () => {
+
+    const paceInMinutes = 40 / 10; // 4 minutes per km
+
+    inputFields["min-km"].value = formatPace(paceInMinutes);
+
+    updateConversions("min-km");
+
+})
 
