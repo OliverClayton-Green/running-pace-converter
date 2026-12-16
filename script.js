@@ -235,7 +235,7 @@ const set5kPaceButton = document.getElementById("set-5k-pace");
 
     updateConversions("min-km");
 
-});
+})
 
 
 
