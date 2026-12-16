@@ -130,7 +130,7 @@ function formatPace(value) {
 
     const minutes = Math.floor(totalTenths / 600);
 
-    const seconds = Math.round((totalTenths % 600) / 10);
+    const seconds = (totalTenths % 600) / 10;
 
     return `${minutes}:${seconds.toFixed(1).padStart(4, "0")}`;
 
