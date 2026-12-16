@@ -86,5 +86,156 @@ const inputFields = {
     "min-km": document.getElementById("min-km")
 }; 
 
-const clearButton = document.getElementById("clear"); 
+const clearButton = document.getElementById("clear");
+
+
+// Convert a user input into a numerical value 
+
+function parseInput(value) {
+
+    const text = value.trim();
+
+    if (text === "") {
+        return NaN;
+    }
+
+    if (text.includes(":")) {
+
+        const parts = text.split(":");
+
+        if (!/^\d+:\d{1,2}(\.\d+)?$/.test(text)) {
+            return NaN;
+        }
+
+        const minutes = Number(parts[0]);
+        const seconds = Number(parts[1]);
+
+        if (seconds >= 60) {
+            return NaN;
+        }
+
+        return minutes + seconds / 60;
+
+    } 
+
+    return Number(text);
+
+}
+
+// Format decimal minutes as minutes and seconds 
+
+function formatPace(value) {
+
+    const totalTenths = Math.round(value * 600);
+
+    const minutes = Math.floor(totalTenths / 600);
+
+    const seconds = Math.round((totalTenths % 600) / 10);
+
+    return `${minutes}:${seconds.toFixed(1).padStart(4, "0")}`;
+
+}
+
+// Update all input fields based on the value and unit provided
+
+
+// Update all other input fields
+function updateConversions(sourceUnit) {
+
+    const rawValue = inputFields[sourceUnit].value;
+
+    const value = parseInput(rawValue);
+
+    if (!Number.isFinite(value) || value <= 0) {
+
+        for (const [unit, field] of Object.entries(inputFields)) {
+
+            if (unit !== sourceUnit) {
+                field.value = "";
+            }
+
+        }
+
+        return;
+
+    }
+
+    const kph = toKph(value, sourceUnit);
+
+    for (const [unit, field] of Object.entries(inputFields)) {
+
+        if (unit === sourceUnit) {
+            continue;
+        }
+
+        const convertedValue = fromKph(kph, unit);
+
+        if (unit === "min-mile" || unit === "min-km") {
+
+            field.value = formatPace(convertedValue);
+
+        } else {
+
+            field.value = convertedValue.toFixed(1);
+
+        }
+
+    }
+
+}
+
+// Listen for changes to any input field 
+
+for (const [unit, field] of Object.entries(inputFields)) {
+
+    field.addEventListener("input", () => {
+
+        updateConversions(unit);
+
+    });
+
+}
+
+// Reusable function to clear all input fields
+
+function clearAllFields() {
+
+    for (const field of Object.values(inputFields)) {
+
+        field.value = "";
+
+    }
+
+}   
+
+
+// Clear all input fields 
+
+clearButton.addEventListener("click", clearAllFields);
+
+// Have the Escape key clear all input fields as well
+
+document.addEventListener("keydown", (event) => {
+    
+    if (event.key === "Escape") {
+        clearAllFields();
+    }   
+
+});
+
+// Set the input fields to a 20-minute 5K pace
+
+const set5kPaceButton = document.getElementById("set-5k-pace");
+
+    set5kPaceButton.addEventListener("click", () => {
+
+    const paceInMinutes = 20 / 5; // 4 minutes per km
+
+    inputFields["min-km"].value = formatPace(paceInMinutes);
+
+    updateConversions("min-km");
+
+});
+
+
 
