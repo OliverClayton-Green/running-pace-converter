@@ -1,0 +1,536 @@
+/* Racer Pacer - Basic layout */
+
+/* Target finishing time layout */
+
+.race-time-group {
+    min-width: 0;
+}
+
+.race-time-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.race-time-fields label {
+    display: block;
+}
+
+.race-time-fields input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Validation feedback */
+
+input[aria-invalid="true"] {
+    border: 2px solid #b91c1c;
+}
+
+#validation-message {
+    color: #b91c1c;
+}
+
+/* Racer Pacer - Dark colour palette */
+
+:root[data-theme="dark"] {
+
+    --background: #101419;
+    --panel: #1B232A;
+    --input-bg: #11191F;
+    --border: #35444D;
+
+    --text: #EAF1F4;
+    --muted: #A7BBC4;
+
+    --accent: #48D6C4;
+    --accent-ink: #092B27;
+
+    --error: #FF9999;
+
+}
+
+/* Racer Pacer - Light colour palette */
+
+:root[data-theme="light"] {
+
+    color-scheme: light;
+
+    --background: #FAF6EE;
+    --panel: #FFFCF7;
+    --input-bg: #FFF9F0;
+    --border: #9B8774;
+
+    --text: #29231F;
+    --muted: #69584A;
+
+    --accent: #C2410C;
+    --accent-ink: #FFFFFF;
+
+    --error: #B42318;
+
+}
+
+/* Global styling */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+
+    margin: 0;
+
+    background-color: var(--background);
+    color: var(--text);
+
+    font-family: system-ui, sans-serif;
+
+    line-height: 1.5;
+
+}
+
+.app-shell {
+
+    width: min(calc(100% - 32px), 1000px);
+
+    margin: 0 auto;
+
+    padding: 36px 0;
+
+}
+
+/* Application header */
+
+.app-header {
+    margin-bottom: 28px;
+}
+
+.app-header h1 {
+
+    margin: 0;
+
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    font-style: italic;
+
+    letter-spacing: -1.5px;
+    text-transform: uppercase;
+
+    color: var(--accent);
+
+}
+
+/* Theme switcher */
+
+.header-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+}
+
+#theme-toggle {
+
+    flex-shrink: 0;
+
+    padding: 8px 14px;
+
+    color: var(--accent);
+
+    border-color: var(--accent);
+
+}
+
+#theme-toggle:hover {
+
+    background-color: var(--accent);
+
+    color: var(--accent-ink);
+
+}
+
+.app-header p {
+
+    margin: 6px 0 0;
+
+    color: var(--muted);
+
+}
+
+/* Application layout */
+
+.app-layout {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+
+    align-items: start;
+
+}
+
+/* Reusable panel styling */
+
+.panel {
+
+    background-color: var(--panel);
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    padding: 24px;
+
+    min-width: 0;
+
+}
+
+.panel h2 {
+
+    margin: 0 0 16px;
+
+    font-size: 1.2rem;
+
+}
+
+.hint {
+
+    color: var(--muted);
+
+    font-size: 0.9rem;
+
+    margin: 0 0 16px;
+
+}
+
+/* Speed and pace converter */
+
+.conversion-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+}
+
+.conversion-field {
+
+    min-width: 0;
+
+    background-color: var(--input-bg);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 12px;
+
+}
+
+label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--muted);
+
+    font-size: 0.85rem;
+    font-weight: 600;
+
+}
+
+input {
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px;
+
+    background-color: var(--input-bg);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font: inherit;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.conversion-field input {
+
+    font-size: clamp(1.15rem, 3vw, 1.65rem);
+
+    font-weight: 700;
+
+}
+
+#min-km {
+    color: var(--accent);
+}
+
+input::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+}
+
+/* Race calculator */
+
+.distance-field {
+    margin-bottom: 12px;
+}
+
+#race-distance {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* Distance shortcuts */
+
+.distance-shortcuts {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin-bottom: 20px;
+
+}
+
+.distance-shortcuts button {
+    flex: 1 1 100px;
+}
+
+/* Target finishing time */
+
+.race-time-group {
+
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+
+}
+
+.race-time-group legend {
+
+    margin-bottom: 12px;
+
+    color: var(--text);
+
+    font-weight: 600;
+
+}
+
+.race-time-fields {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+
+}
+
+.race-time-fields input {
+
+    text-align: center;
+
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    padding: 10px 6px;
+
+}
+
+/* Button styling */
+
+button {
+
+    min-height: 44px;
+
+    padding: 10px 12px;
+
+    background-color: var(--input-bg);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s,
+                border-color 0.15s,
+                color 0.15s;
+
+}
+
+button:hover {
+
+    background-color: var(--accent);
+    color: var(--accent-ink);
+
+    border-color: var(--accent);
+
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:focus-visible,
+input:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 2px;
+
+}
+
+/* Race pace presets */
+
+#race-presets {
+
+    grid-column: 1 / -1;
+
+}
+
+.preset-buttons {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+
+}
+
+/* Clear button */
+
+#clear {
+
+    grid-column: 1 / -1;
+
+    color: var(--muted);
+
+}
+
+#clear:hover {
+
+    background-color: var(--accent);
+
+    color: var(--accent-ink);
+
+}
+
+/* Validation feedback */
+
+input[aria-invalid="true"] {
+
+    border-color: var(--error);
+
+    outline: 1px solid var(--error);
+
+}
+
+input[aria-invalid="true"]:focus-visible {
+
+    outline: 2px solid var(--error);
+
+}
+
+#validation-message {
+
+    color: var(--error);
+
+    font-size: 0.9rem;
+
+}
+
+#validation-message:empty {
+    margin: 0;
+}
+
+/* Responsive mobile layout */
+
+@media (max-width: 760px) {
+
+    .app-layout {
+
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+
+    }
+
+    .app-shell {
+        padding: 24px 0;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .preset-buttons {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+/* Additional adjustments for smaller screens */
+
+@media (max-width: 380px) {
+
+    .panel {
+        padding: 14px;
+    }
+
+    .conversion-field {
+        padding: 8px;
+    }
+
+    .conversion-field input {
+        padding: 8px 4px;
+    }
+
+    .race-time-fields input {
+        font-size: 1rem;
+    }
+
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    button {
+        transition: none;
+    }
+
+}

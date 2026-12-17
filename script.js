@@ -157,16 +157,34 @@ function clearOtherFields(sourceUnit = null) {
 
 }
 
-// Remove previous error messages and invalid states 
+// Remove previous error messages and invalid states
 function resetValidation() {
 
     validationMessage.textContent = "";
 
-    for (const field of Object.values(inputFields)) {
+    const fields = [
+        ...Object.values(inputFields),
+        ...Object.values(raceFields)
+    ];
+
+    for (const field of fields) {
 
         field.removeAttribute("aria-invalid");
 
     }
+
+}
+
+// Display validation feedback for the race calculator
+function showRaceError(message, invalidFields) {
+
+    for (const field of invalidFields) {
+
+        field.setAttribute("aria-invalid", "true");
+
+    }
+
+    validationMessage.textContent = message;
 
 }
 
@@ -254,7 +272,7 @@ function updateConversions(sourceUnit) {
     // Convert to our common base unit
     const kph = toKph(value, sourceUnit);
 
-        // Validate the converted speed
+    // Validate the converted speed
     if (!isValidKph(kph)) {
 
         showInputError(
@@ -277,13 +295,39 @@ function updateRacePace() {
 
     clearOtherFields();
 
-    // Check for invalid numerical input
     const fields = Object.values(raceFields);
 
-    if (fields.some(field => field.validity.badInput)) {
+    // Identify invalid numerical inputs
+    const badFields = fields.filter(
+        field => field.validity.badInput
+    );
 
-        validationMessage.textContent =
-            "Enter valid numbers for your race target.";
+    if (badFields.length > 0) {
+
+        showRaceError(
+            "Enter valid numbers for your race target.",
+            badFields
+        );
+
+        return;
+
+    }
+
+    // Identify negative or non-finite values
+    const invalidFields = fields.filter(field => {
+
+        const value = Number(field.value);
+
+        return !Number.isFinite(value) || value < 0;
+
+    });
+
+    if (invalidFields.length > 0) {
+
+        showRaceError(
+            "Enter positive or zero numerical values.",
+            invalidFields
+        );
 
         return;
 
@@ -295,36 +339,47 @@ function updateRacePace() {
     const minutes = Number(raceFields.minutes.value);
     const seconds = Number(raceFields.seconds.value);
 
-    // Reject negative or non-finite values
-    if ([distance, hours, minutes, seconds].some(
-        value => !Number.isFinite(value) || value < 0
-    )) {
+    // Identify which time fields have been filled in
+    const timeFields = [
+        raceFields.hours,
+        raceFields.minutes,
+        raceFields.seconds
+    ];
 
-        validationMessage.textContent =
-            "Distance and time cannot be negative or non-finite.";
+    const enteredTimeFields = timeFields.filter(
+        field => field.value !== ""
+    );
+
+    // Wait until distance and time have been entered
+    if (raceFields.distance.value === "" ||
+        enteredTimeFields.length === 0) {
 
         return;
 
     }
 
-    // Wait until distance and at least one time field are entered
-    if (
-        raceFields.distance.value === "" ||
-        [raceFields.hours, raceFields.minutes, raceFields.seconds]
-            .every(field => field.value === "")
-    ) {
-        return;
-    }
-
-    // Express the entire finishing time in minutes
+    // Convert the target time into minutes
     const totalMinutes = hours * 60 + minutes + seconds / 60;
 
-    // Validate distance and time
-    if (distance <= 0 || totalMinutes <= 0 ||
-        !Number.isFinite(totalMinutes)) {
+    // Validate the distance
+    if (distance <= 0) {
 
-        validationMessage.textContent =
-            "Enter a positive distance and target time.";
+        showRaceError(
+            "Enter a distance greater than zero.",
+            [raceFields.distance]
+        );
+
+        return;
+
+    }
+
+    // Validate the finishing time
+    if (totalMinutes <= 0 || !Number.isFinite(totalMinutes)) {
+
+        showRaceError(
+            "Enter a valid target time greater than zero.",
+            enteredTimeFields
+        );
 
         return;
 
@@ -333,20 +388,23 @@ function updateRacePace() {
     // Calculate speed in kilometres per hour
     const kph = distance * 60 / totalMinutes;
 
-    // Apply our existing speed validation
+    // Validate the calculated speed
     if (!isValidKph(kph)) {
 
-        validationMessage.textContent =
-            "Enter a race target equivalent to 0.1–100 km/h.";
+        showRaceError(
+            "Enter a race target equivalent to 0.1–100 km/h.",
+            [raceFields.distance, ...enteredTimeFields]
+        );
 
         return;
 
     }
 
-    // Update all four converter inputs
+    // Display all four converted values
     displayConversions(kph);
 
 }
+
 
 // Listen for changes to race target inputs
 for (const field of Object.values(raceFields)) {
@@ -460,3 +518,63 @@ document.getElementById("distance-half")
 
 document.getElementById("distance-marathon")
     .addEventListener("click", () => setRaceDistance(42.195));
+
+// Theme switcher DOM element
+const themeToggle = document.getElementById("theme-toggle");
+
+// Apply the selected colour theme
+function applyTheme(theme) {
+
+    document.documentElement.dataset.theme = theme;
+
+    themeToggle.textContent =
+        theme === "dark" ? "Light mode" : "Dark mode";
+
+}
+
+// Switch themes and remember the user's preference
+themeToggle.addEventListener("click", () => {
+
+    const currentTheme =
+        document.documentElement.dataset.theme;
+
+    const newTheme =
+        currentTheme === "light" ? "dark" : "light";
+
+    applyTheme(newTheme);
+
+    try {
+
+        localStorage.setItem("racer-pacer-theme", newTheme);
+
+    } catch (error) {
+
+        console.warn("Unable to save theme preference.");
+
+    }
+
+});
+
+// Restore the user's saved theme on page load
+let initialTheme =
+    document.documentElement.dataset.theme === "light"
+        ? "light"
+        : "dark";
+
+try {
+
+    const savedTheme = localStorage.getItem("racer-pacer-theme");
+
+    if (savedTheme === "dark" || savedTheme === "light") {
+
+        initialTheme = savedTheme;
+
+    }
+
+} catch (error) {
+
+    console.warn("Unable to load theme preference.");
+
+}
+
+applyTheme(initialTheme);

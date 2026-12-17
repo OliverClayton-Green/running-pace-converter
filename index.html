@@ -1,100 +1,168 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Racer Pacer | Running Pace Converter</title>
+	<link rel="stylesheet" href="style.css">
 </head>
+
 
 <body>
 
-	<h1><em>Racer Pacer</em></h1>
-
-	<h2>Running Speed and Pace Converter</h2>
-
-	<main>
-
-		<div>
-			<label for="mph">Miles per hour (mph)</label>
-			<input type="number" id="mph" min="0" step="any" placeholder="7.5">
-		</div>
-
-		<div>
-			<label for="kph">Kilometres per hour (km/h)</label>
-			<input type="number" id="kph" min="0" step="any" placeholder="12.1">
-		</div>
-
-		<div>
-			<label for="min-mile">Minutes per mile</label>
-			<input type="text" id="min-mile" placeholder="8:00">
-		</div>
-
-		<div>
-			<label for="min-km">Minutes per kilometre</label>
-			<input type="text" id="min-km" placeholder="4:58">
-		</div>
+	<div class="app-shell">
 
 
-		<section id="race-calculator">
+		<header class="app-header">
 
-			<h2>Race Pace Calculator</h2>
+			<div class="header-top">
 
-			<div>
-				<label for="race-distance">Distance (km)</label>
-				<input type="number" id="race-distance" min="0" step="any" placeholder="5">
-			</div>
+				<div>
+					<h1>Racer Pacer</h1>
+					<p>Running speed and pace converter</p>
+				</div>
 
-			<div>
-				<label for="race-hours">Hours</label>
-				<input type="number" id="race-hours" min="0" step="any" placeholder="0">
-			</div>
-
-			<div>
-				<label for="race-minutes">Minutes</label>
-				<input type="number" id="race-minutes" min="0" step="any" placeholder="20">
-			</div>
-
-			<div>
-				<label for="race-seconds">Seconds</label>
-				<input type="number" id="race-seconds" min="0" step="any" placeholder="0">
-			</div>
-
-			<div class="distance-shortcuts">
-
-				<button type="button" id="distance-5k">5K</button>
-
-				<button type="button" id="distance-10k">10K</button>
-
-				<button type="button" id="distance-half">Half marathon</button>
-
-				<button type="button" id="distance-marathon">Marathon</button>
+				<button type="button" id="theme-toggle">
+					Light mode
+				</button>
 
 			</div>
 
+			<p id="validation-message" role="status"></p>
 
-		</section>
+		</header>
 
 
-	</main>
+		<main class="app-layout">
 
-	<p>Enter any value to convert.</p>
+			<!-- Speed converter -->
+			<section id="speed-converter" class="panel">
 
-	<p id="validation-message" role="status"></p>
+				<h2>Speed &amp; Pace Converter</h2>
 
-	<button type="button" id="clear">Clear all values</button>
+				<p class="hint">Enter any speed or pace.</p>
 
-	<button type="button" id="20min-5k-pace">Set 20-minute 5K pace</button>
+				<div class="conversion-grid">
 
-	<button type="button" id="18min-5k-pace">Set 18-minute 5K pace</button>
+					<div class="conversion-field">
+						<label for="mph">mph</label>
+						<input type="number" id="mph" min="0" step="any" placeholder="7.5"
+							aria-describedby="validation-message">
+					</div>
 
-	<button type="button" id="40min-10k-pace">Set 40-minute 10K pace</button>
+					<div class="conversion-field">
+						<label for="kph">km/h</label>
+						<input type="number" id="kph" min="0" step="any" placeholder="12.1"
+							aria-describedby="validation-message">
+					</div>
 
-	<button type="button" id="25min-5k-pace">Set 25-minute 5K pace</button>
+					<div class="conversion-field">
+						<label for="min-mile">min/mile</label>
+						<input type="text" id="min-mile" placeholder="8:00" aria-describedby="validation-message">
+					</div>
 
-	<button type="button" id="45min-10k-pace">Set 45-minute 10K pace</button>
+					<div class="conversion-field">
+						<label for="min-km">min/km</label>
+						<input type="text" id="min-km" placeholder="4:58" aria-describedby="validation-message">
+					</div>
 
-	<button type="button" id="90min-halfmarathon">Set 90-minute half-marathon pace</button>
+				</div>
+
+			</section>
+
+			<!-- Race calculator -->
+			<section id="race-calculator" class="panel">
+
+				<h2>Race Pace Calculator</h2>
+
+				<div class="distance-field">
+					<label for="race-distance">Distance (km)</label>
+					<input type="number" id="race-distance" min="0" step="any" placeholder="5"
+						aria-describedby="validation-message">
+				</div>
+
+				<div class="distance-shortcuts">
+
+					<button type="button" id="distance-5k">5K</button>
+					<button type="button" id="distance-10k">10K</button>
+					<button type="button" id="distance-half">Half marathon</button>
+					<button type="button" id="distance-marathon">Marathon</button>
+
+				</div>
+
+				<fieldset class="race-time-group">
+
+					<legend>Target finishing time</legend>
+
+					<div class="race-time-fields">
+
+						<div>
+							<label for="race-hours">Hours</label>
+							<input type="number" id="race-hours" min="0" step="any" placeholder="0"
+								aria-describedby="validation-message">
+						</div>
+
+						<div>
+							<label for="race-minutes">Minutes</label>
+							<input type="number" id="race-minutes" min="0" step="any" placeholder="20"
+								aria-describedby="validation-message">
+						</div>
+
+						<div>
+							<label for="race-seconds">Seconds</label>
+							<input type="number" id="race-seconds" min="0" step="any" placeholder="0"
+								aria-describedby="validation-message">
+						</div>
+
+					</div>
+
+				</fieldset>
+
+			</section>
+
+			<!-- Race presets -->
+			<section id="race-presets" class="panel">
+
+				<h2>Race Pace Presets</h2>
+
+				<div class="preset-buttons">
+
+					<button type="button" id="18min-5k-pace">
+						18-minute 5K
+					</button>
+
+					<button type="button" id="20min-5k-pace">
+						20-minute 5K
+					</button>
+
+					<button type="button" id="25min-5k-pace">
+						25-minute 5K
+					</button>
+
+					<button type="button" id="40min-10k-pace">
+						40-minute 10K
+					</button>
+
+					<button type="button" id="45min-10k-pace">
+						45-minute 10K
+					</button>
+
+					<button type="button" id="90min-halfmarathon">
+						90-minute half marathon
+					</button>
+
+				</div>
+
+			</section>
+
+			<button type="button" id="clear">
+				Clear all values
+			</button>
+
+		</main>
+
+	</div>
 
 	<script src="script.js"></script>
 
