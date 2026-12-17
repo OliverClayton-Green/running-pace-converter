@@ -521,13 +521,14 @@ document.getElementById("distance-marathon")
 
 // Theme switcher DOM element
 const themeToggle = document.getElementById("theme-toggle");
+const themeLabel = document.getElementById("theme-label");
 
 // Apply the selected colour theme
 function applyTheme(theme) {
 
     document.documentElement.dataset.theme = theme;
 
-    themeToggle.textContent =
+    themeLabel.textContent =
         theme === "dark" ? "Light mode" : "Dark mode";
 
 }
