@@ -149,6 +149,9 @@ body {
 
     gap: 8px;
 
+    width: 136px;
+    white-space: nowrap;
+
     flex-shrink: 0;
     padding: 8px 14px;
 
@@ -156,6 +159,7 @@ body {
     border-color: var(--accent);
 
 }
+
 /* Theme icons */
 
 .theme-icon {
@@ -526,6 +530,20 @@ input[aria-invalid="true"]:focus-visible {
     .preset-buttons {
 
         grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .header-top {
+
+        flex-wrap: nowrap;
+        align-items: flex-start;
+
+    }
+
+    .header-top>div {
+
+        flex: 1;
+        min-width: 0;
 
     }
 
