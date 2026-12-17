@@ -87,7 +87,18 @@ const inputFields = {
 const clearButton = document.getElementById("clear");
 const validationMessage = document.getElementById("validation-message");
 
+// Race calculator DOM elements
+const raceFields = {
 
+    distance: document.getElementById("race-distance"),
+
+    hours: document.getElementById("race-hours"),
+
+    minutes: document.getElementById("race-minutes"),
+
+    seconds: document.getElementById("race-seconds")
+
+};
 
 // Validate and convert user input into a numerical value
 function parseInput(value, unit) {
@@ -120,8 +131,6 @@ function parseInput(value, unit) {
 
 }
 
-
-
 // Format decimal minutes as minutes and seconds 
 function formatPace(value) {
 
@@ -136,7 +145,7 @@ function formatPace(value) {
 }
 
 // Clear every input except the one being edited 
-function clearOtherFields(sourceUnit) {
+function clearOtherFields(sourceUnit = null) {
 
     for (const [unit, field] of Object.entries(inputFields)) {
 
@@ -179,6 +188,30 @@ function isValidKph(kph) {
 
 }
 
+// Display the converted speeds and paces
+function displayConversions(kph, sourceUnit = null) {
+
+    for (const [unit, field] of Object.entries(inputFields)) {
+
+        if (unit === sourceUnit) {
+            continue;
+        }
+
+        const convertedValue = fromKph(kph, unit);
+
+        if (unit === "min-mile" || unit === "min-km") {
+
+            field.value = formatPace(convertedValue);
+
+        } else {
+
+            field.value = convertedValue.toFixed(1);
+
+        }
+
+    }
+
+}
 
 // Update all other input fields
 function updateConversions(sourceUnit) {
@@ -221,7 +254,7 @@ function updateConversions(sourceUnit) {
     // Convert to our common base unit
     const kph = toKph(value, sourceUnit);
 
-    // Validate the converted speed
+        // Validate the converted speed
     if (!isValidKph(kph)) {
 
         showInputError(
@@ -233,37 +266,101 @@ function updateConversions(sourceUnit) {
 
     }
 
-
-
-    // Update the remaining three input fields
-    for (const [unit, field] of Object.entries(inputFields)) {
-
-        if (unit === sourceUnit) {
-            continue;
-        }
-
-        const convertedValue = fromKph(kph, unit);
-
-        if (unit === "min-mile" || unit === "min-km") {
-
-            field.value = formatPace(convertedValue);
-
-        } else {
-
-            field.value = convertedValue.toFixed(1);
-
-        }
-
-    }
+    displayConversions(kph, sourceUnit);
 
 }
 
+// Calculate the required pace for a custom race target
+function updateRacePace() {
 
+    resetValidation();
 
-// Listen for changes to any input field 
+    clearOtherFields();
+
+    // Check for invalid numerical input
+    const fields = Object.values(raceFields);
+
+    if (fields.some(field => field.validity.badInput)) {
+
+        validationMessage.textContent =
+            "Enter valid numbers for your race target.";
+
+        return;
+
+    }
+
+    // Retrieve numerical input values
+    const distance = Number(raceFields.distance.value);
+    const hours = Number(raceFields.hours.value);
+    const minutes = Number(raceFields.minutes.value);
+    const seconds = Number(raceFields.seconds.value);
+
+    // Reject negative or non-finite values
+    if ([distance, hours, minutes, seconds].some(
+        value => !Number.isFinite(value) || value < 0
+    )) {
+
+        validationMessage.textContent =
+            "Distance and time cannot be negative or non-finite.";
+
+        return;
+
+    }
+
+    // Wait until distance and at least one time field are entered
+    if (
+        raceFields.distance.value === "" ||
+        [raceFields.hours, raceFields.minutes, raceFields.seconds]
+            .every(field => field.value === "")
+    ) {
+        return;
+    }
+
+    // Express the entire finishing time in minutes
+    const totalMinutes = hours * 60 + minutes + seconds / 60;
+
+    // Validate distance and time
+    if (distance <= 0 || totalMinutes <= 0 ||
+        !Number.isFinite(totalMinutes)) {
+
+        validationMessage.textContent =
+            "Enter a positive distance and target time.";
+
+        return;
+
+    }
+
+    // Calculate speed in kilometres per hour
+    const kph = distance * 60 / totalMinutes;
+
+    // Apply our existing speed validation
+    if (!isValidKph(kph)) {
+
+        validationMessage.textContent =
+            "Enter a race target equivalent to 0.1–100 km/h.";
+
+        return;
+
+    }
+
+    // Update all four converter inputs
+    displayConversions(kph);
+
+}
+
+// Listen for changes to race target inputs
+for (const field of Object.values(raceFields)) {
+
+    field.addEventListener("input", updateRacePace);
+
+}
+
+// Listen for changes to the speed converter inputs
 for (const [unit, field] of Object.entries(inputFields)) {
 
     field.addEventListener("input", () => {
+
+        clearRaceTarget();
 
         updateConversions(unit);
 
@@ -271,19 +368,41 @@ for (const [unit, field] of Object.entries(inputFields)) {
 
 }
 
-
-// Clear all input fields and validation messages
+// Clear both calculators and validation feedback
 function clearAllFields() {
 
-    for (const field of Object.values(inputFields)) {
+    clearOtherFields();
 
-        field.value = "";
-
-    }
+    clearRaceTarget();
 
     resetValidation();
 
 }
+
+// Populate the race calculator with a preset target
+function setRacePace(distanceKm, timeMinutes) {
+
+    raceFields.distance.value = distanceKm;
+
+    raceFields.hours.value = "";
+
+    raceFields.minutes.value = timeMinutes;
+
+    raceFields.seconds.value = "";
+
+    updateRacePace();
+
+}
+
+// Set the race distance without changing the target time
+function setRaceDistance(distanceKm) {
+
+    raceFields.distance.value = distanceKm;
+
+    updateRacePace();
+
+}
+
 
 // Listen for the clear button click event
 clearButton.addEventListener("click", clearAllFields);
@@ -299,42 +418,45 @@ document.addEventListener("keydown", (event) => {
 
 });
 
-// Set the input fields to a 20-minute 5K pace
-const set5kPaceButton = document.getElementById("20min-5k-pace");
+// Clear the race target inputs
+function clearRaceTarget() {
 
-set5kPaceButton.addEventListener("click", () => {
+    for (const field of Object.values(raceFields)) {
 
-    const paceInMinutes = 20 / 5; // 4 minutes per km
+        field.value = "";
 
-    inputFields["min-km"].value = formatPace(paceInMinutes);
+    }
 
-    updateConversions("min-km");
+}
 
-})
+// Race preset buttons
+document.getElementById("20min-5k-pace")
+    .addEventListener("click", () => setRacePace(5, 20));
 
-// Set the input fields to an 18-minute 5K pace
-const set18min5kPaceButton = document.getElementById("18min-5k-pace");
+document.getElementById("18min-5k-pace")
+    .addEventListener("click", () => setRacePace(5, 18));
 
-set18min5kPaceButton.addEventListener("click", () => {
+document.getElementById("40min-10k-pace")
+    .addEventListener("click", () => setRacePace(10, 40));
 
-    const paceInMinutes = 18 / 5; // 3.6 minutes per km
+document.getElementById("25min-5k-pace")
+    .addEventListener("click", () => setRacePace(5, 25));
 
-    inputFields["min-km"].value = formatPace(paceInMinutes);
+document.getElementById("45min-10k-pace")
+    .addEventListener("click", () => setRacePace(10, 45));
 
-    updateConversions("min-km");
+document.getElementById("90min-halfmarathon")
+    .addEventListener("click", () => setRacePace(21.0975, 90));
 
-})
+// Race distance shortcut buttons
+document.getElementById("distance-5k")
+    .addEventListener("click", () => setRaceDistance(5));
 
-// Set the input fields to a 40-minute 10K pace
-const set40min10kPaceButton = document.getElementById("40min-10k-pace");
+document.getElementById("distance-10k")
+    .addEventListener("click", () => setRaceDistance(10));
 
-set40min10kPaceButton.addEventListener("click", () => {
+document.getElementById("distance-half")
+    .addEventListener("click", () => setRaceDistance(21.0975));
 
-    const paceInMinutes = 40 / 10; // 4 minutes per km
-
-    inputFields["min-km"].value = formatPace(paceInMinutes);
-
-    updateConversions("min-km");
-
-})
-
+document.getElementById("distance-marathon")
+    .addEventListener("click", () => setRaceDistance(42.195));

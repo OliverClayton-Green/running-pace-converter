@@ -4,7 +4,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Racer Pacer  | Running Pace Converter</title>
+	<title>Racer Pacer | Running Pace Converter</title>
 </head>
 
 <body>
@@ -35,6 +35,47 @@
 			<input type="text" id="min-km" placeholder="4:58">
 		</div>
 
+
+		<section id="race-calculator">
+
+			<h2>Race Pace Calculator</h2>
+
+			<div>
+				<label for="race-distance">Distance (km)</label>
+				<input type="number" id="race-distance" min="0" step="any" placeholder="5">
+			</div>
+
+			<div>
+				<label for="race-hours">Hours</label>
+				<input type="number" id="race-hours" min="0" step="any" placeholder="0">
+			</div>
+
+			<div>
+				<label for="race-minutes">Minutes</label>
+				<input type="number" id="race-minutes" min="0" step="any" placeholder="20">
+			</div>
+
+			<div>
+				<label for="race-seconds">Seconds</label>
+				<input type="number" id="race-seconds" min="0" step="any" placeholder="0">
+			</div>
+
+			<div class="distance-shortcuts">
+
+				<button type="button" id="distance-5k">5K</button>
+
+				<button type="button" id="distance-10k">10K</button>
+
+				<button type="button" id="distance-half">Half marathon</button>
+
+				<button type="button" id="distance-marathon">Marathon</button>
+
+			</div>
+
+
+		</section>
+
+
 	</main>
 
 	<p>Enter any value to convert.</p>
@@ -48,8 +89,14 @@
 	<button type="button" id="18min-5k-pace">Set 18-minute 5K pace</button>
 
 	<button type="button" id="40min-10k-pace">Set 40-minute 10K pace</button>
-	
-<script src="script.js"></script>
+
+	<button type="button" id="25min-5k-pace">Set 25-minute 5K pace</button>
+
+	<button type="button" id="45min-10k-pace">Set 45-minute 10K pace</button>
+
+	<button type="button" id="90min-halfmarathon">Set 90-minute half-marathon pace</button>
+
+	<script src="script.js"></script>
 
 </body>
 
